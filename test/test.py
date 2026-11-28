@@ -5,6 +5,26 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles
 
+# Move codes
+ROCK = 0
+PAPER = 1
+SCISSORS = 2
+INVALID = 3
+
+
+async def play_round(dut, p1, p2):
+    # Set both moves with play low, press play, then release it
+    dut.ui_in.value = p1 | (p2 << 2)
+    await ClockCycles(dut.clk, 2)
+    dut.ui_in.value = p1 | (p2 << 2) | (1 << 4)
+    await ClockCycles(dut.clk, 2)
+    dut.ui_in.value = p1 | (p2 << 2)
+    await ClockCycles(dut.clk, 2)
+
+    # Split uo_out into (result, P1 score, P2 score)
+    out = int(dut.uo_out.value)
+    return out & 3, (out >> 2) & 7, (out >> 5) & 7
+
 
 @cocotb.test()
 async def test_project(dut):
@@ -25,16 +45,22 @@ async def test_project(dut):
 
     dut._log.info("Test project behavior")
 
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
+    # Wait for reset to settle
+    await ClockCycles(dut.clk, 2)
 
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
+    # Rock beats scissors: P1 wins, P1 score = 1
+    assert await play_round(dut, ROCK, SCISSORS) == (1, 1, 0)
 
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
+    # Paper beats rock: P2 wins, P2 score = 1
+    assert await play_round(dut, ROCK, PAPER) == (2, 1, 1)
 
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+    # Same move: tie, scores unchanged
+    assert await play_round(dut, PAPER, PAPER) == (3, 1, 1)
+
+    # Invalid move: no result, scores unchanged
+    assert await play_round(dut, INVALID, ROCK) == (0, 1, 1)
+
+    # Clear resets both scores and the result
+    dut.ui_in.value = 1 << 5
+    await ClockCycles(dut.clk, 2)
+    assert int(dut.uo_out.value) == 0
