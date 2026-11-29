@@ -1,11 +1,11 @@
 # Tiny Tapeout project information
 project:
-  title:        "Rock Paper Scissors Referee"      # Project title
+  title:        "Rock Paper Scissors Referee + Ring Oscillator"      # Project title
   author:       "Atiksh Gupta"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Two player rock paper scissors referee with score counters"      # One line description of what your project does
+  description:  "Rock paper scissors referee with score counters, plus a ring oscillator with 4 selectable lengths for measuring real gate delay"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     50000000       # Clock frequency in Hz (or 0 if not applicable)
 
   # How many tiles your design occupies? A single tile is about 167x108 uM.
   tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
@@ -29,8 +29,8 @@ pinout:
   ui[3]: "P2 move bit 1"
   ui[4]: "play"
   ui[5]: "clear"
-  ui[6]: ""
-  ui[7]: ""
+  ui[6]: "oscillator enable"
+  ui[7]: "debounce enable"
 
   # Outputs
   uo[0]: "result bit 0"
@@ -43,14 +43,14 @@ pinout:
   uo[7]: "P2 score bit 2" 
 
   # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  uio[0]: "ring length select bit 0"
+  uio[1]: "ring length select bit 1"
+  uio[2]: "test mode (divider runs from clk)"
+  uio[3]: "oscillator / 2^8"
+  uio[4]: "oscillator / 2^12"
+  uio[5]: "oscillator / 2^16"
+  uio[6]: "oscillator / 2^20"
+  uio[7]: "oscillator / 2^24"
 
 # Do not change!
 yaml_version: 6
